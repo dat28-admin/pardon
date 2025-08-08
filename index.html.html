@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>✍️ Khu sáng tác -Tiểu thuyết tự do</title>
+  <style>
+    body {font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: linear-gradient(to bottom,#fff7f0,#ffe4dc); color: #333;}
+    header {background: linear-gradient(90deg,#ff6f61,#ff9472); color: #fff; padding: 1.5rem; text-align: center; box-shadow: 0 3px 8px rgba(0,0,0,0.2);}
+    header h1 {margin: 0; font-size: 2.2rem;}
+    main {max-width: 1000px; margin: auto; padding: 1.5rem;}
+    textarea {width: 100%; height: 400px; padding: 1rem; font-size: 1rem; border-radius: 8px; border: 1px solid #ccc; background: #fffaf5;}
+    .btn {margin: 0.5rem; padding: 0.7rem 1.2rem; background: linear-gradient(90deg,#ff6f61,#ff9472); color: #fff; border: none; border-radius: 30px; cursor: pointer;}
+    #output {white-space: pre-wrap; background: #fff; padding: 1rem; border-radius: 8px; margin-top: 2rem; border: 1px solid #ccc;}
+    nav {text-align: center; margin-bottom: 1rem;}
+    .chapter-list {margin-top: 1rem; padding: 1rem; background: #fff; border-radius: 8px; border: 1px solid #ccc;}
+    .chapter-item {margin: 0.5rem 0; cursor: pointer; color: #ff6f61;}
+    .chapter-item:hover {text-decoration: underline;}
+  </style>
+</head>
+<body>
+  <header>
+    <i class="fas fa-feather-alt"></i>My Memories of Youth</h1></h1>
+    <p>📖 Nơi lưu trữ những ký ức về thời thơ ấu của tôi/ ADMIN</p>
+  </header>
+  <main>
+    <nav>
+      <button class="btn" onclick="newDraft()">📝 Bản nháp mới</button>
+      <button class="btn" onclick="saveNovel()">💾 Lưu tác phẩm</button>
+      <button class="btn" onclick="loadNovel()">📂 Tải tác phẩm</button>
+      <button class="btn" onclick="addChapter()">➕ Thêm chương</button>
+      <button class="btn" onclick="togglePreview()">👁 Xem trước</button>
+    </nav>
+    <div class="chapter-list" id="chapterList"></div>
+    <textarea id="novelInput" placeholder="✏️ Bắt đầu viết..." oninput="autoSave()"></textarea>
+    <div id="output" style="display:none"></div>
+  </main>
+  <script>
+    let chapters = [];
+    function newDraft() {
+      if (confirm('📄 Bắt đầu mới? Nội dung chưa lưu sẽ mất.')) {
+        chapters = [];
+        document.getElementById('novelInput').value = '';
+        renderChapterList();
+      }
+    }
+    function saveNovel() {
+      localStorage.setItem('novelChapters', JSON.stringify(chapters));
+      alert('✅ Đã lưu tác phẩm!');
+    }
+    function loadNovel() {
+      const saved = localStorage.getItem('novelChapters');
+      if (saved) {
+        chapters = JSON.parse(saved);
+        renderChapterList();
+        alert('📥 Đã tải tác phẩm.');
+      } else {
+        alert('📭 Chưa có tác phẩm lưu.');
+      }
+    }
+    function addChapter() {
+      const content = document.getElementById('novelInput').value.trim();
+if (!content) {
+        alert('⚠️ Chưa có nội dung để lưu chương.');
+        return;
+      }
+      const title = prompt('Nhập tên chương:');
+      if (title) {
+        chapters.push({ title, content });
+        document.getElementById('novelInput').value = '';
+        renderChapterList();
+      }
+    }
+    function renderChapterList() {
+      const list = document.getElementById('chapterList');
+      list.innerHTML = '';
+      chapters.forEach((ch, i) => {
+        const item = document.createElement('div');
+        item.className = 'chapter-item';
+        item.textContent = `${i+1}. ${ch.title}`;
+        item.onclick = () => {
+          document.getElementById('novelInput').value = ch.content;
+        };
+        list.appendChild(item);
+      });
+    }
+    function togglePreview() {
+      const output = document.getElementById('output');
+      const input = document.getElementById('novelInput');
+      if (output.style.display === 'none') {
+        output.textContent = input.value;
+        output.style.display = 'block';
+        input.style.display = 'none';
+      } else {
+        output.style.display = 'none';
+        input.style.display = 'block';
+      }
+    }
+    function autoSave() {
+      localStorage.setItem('novel_autosave', document.getElementById('novelInput').value);
+    }
+    window.onload = function() {
+      const autoSaved = localStorage.getItem('novel_autosave');
+      if (autoSaved) document.getElementById('novelInput').value = autoSaved;
+    }
+  </script>
+</body>
+</html>
